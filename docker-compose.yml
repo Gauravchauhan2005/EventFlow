@@ -173,13 +173,13 @@ services:
     build:
       context: ./frontend
       args:
-        - VITE_ORDER_API_URL=http://localhost:8081
-        - VITE_INVENTORY_API_URL=http://localhost:8082
-        - VITE_PAYMENT_API_URL=http://localhost:8083
-        - VITE_NOTIFICATION_API_URL=http://localhost:8084
+        - VITE_ORDER_API_URL=
+        - VITE_INVENTORY_API_URL=
+        - VITE_PAYMENT_API_URL=
+        - VITE_NOTIFICATION_API_URL=
     container_name: eventflow-dev-frontend
     ports:
-      - "127.0.0.1:${FRONTEND_DOCKER_PORT:-3001}:80"
+      - "${FRONTEND_DOCKER_PORT:-3001}:80"
     depends_on:
       order-service:
         condition: service_healthy

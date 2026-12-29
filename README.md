@@ -148,9 +148,16 @@ flowchart LR
 cd d:\projects\EventFlow
 docker compose --profile full up -d --build --wait
 ```
-Open **`http://localhost:3001`** (Nginx + React production build) with all 4 Spring Boot microservices (`:8081–:8084`), LocalStack (`:4566`), and PostgreSQL 15 (`:5433`) running in Docker.
+Open **`http://localhost:3001`** (Nginx + React production build with built-in `/api/v1/*` reverse proxy) with all 4 Spring Boot microservices (`:8081–:8084`), LocalStack (`:4566`), and PostgreSQL 15 (`:5433`) running in Docker.
 
-### Option 2: Local Dev Mode (Infra in Docker + Hot-Reload Apps)
+### Option 2: Free 24/7 Cloud VM Deployment (Single Public URL)
+Deploy on **Oracle Cloud Always Free** (4 OCPU ARM + 24 GB RAM, \$0/month), AWS EC2, or any Ubuntu/Debian VPS with port `80` open in your security group:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Gauravchauhan2005/EventFlow/main/deploy/cloud-vm-setup.sh | bash
+```
+Nginx serves the React UI on port `80` and reverse-proxies `/api/v1/*` internally to all 4 microservices (`localstack` and `postgres` stay bound to `127.0.0.1`).
+
+### Option 3: Local Dev Mode (Infra in Docker + Hot-Reload Apps)
 
 ### 1. Start Infrastructure (LocalStack + PostgreSQL 15)
 ```powershell

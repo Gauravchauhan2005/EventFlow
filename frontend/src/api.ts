@@ -14,10 +14,10 @@ import type {
   ReplayResult,
 } from './types';
 
-export const ORDER_API = import.meta.env.VITE_ORDER_API_URL || 'http://localhost:8081';
-export const INVENTORY_API = import.meta.env.VITE_INVENTORY_API_URL || 'http://localhost:8082';
-export const PAYMENT_API = import.meta.env.VITE_PAYMENT_API_URL || 'http://localhost:8083';
-export const NOTIFICATION_API = import.meta.env.VITE_NOTIFICATION_API_URL || 'http://localhost:8084';
+export const ORDER_API = import.meta.env.VITE_ORDER_API_URL ?? 'http://localhost:8081';
+export const INVENTORY_API = import.meta.env.VITE_INVENTORY_API_URL ?? 'http://localhost:8082';
+export const PAYMENT_API = import.meta.env.VITE_PAYMENT_API_URL ?? 'http://localhost:8083';
+export const NOTIFICATION_API = import.meta.env.VITE_NOTIFICATION_API_URL ?? 'http://localhost:8084';
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
