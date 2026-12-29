@@ -36,7 +36,7 @@ services:
     image: postgres:15-alpine
     container_name: eventflow-dev-postgres
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-eventflow_payments}
       - POSTGRES_USER=${POSTGRES_USER:-eventflow}
@@ -55,6 +55,140 @@ services:
       timeout: 5s
       retries: 15
       start_period: 5s
+    networks:
+      - eventflow-net
+    restart: unless-stopped
+
+  order-service:
+    profiles: ["full"]
+    build:
+      context: ./services/order-service
+    container_name: eventflow-dev-order-service
+    ports:
+      - "127.0.0.1:${ORDER_SERVICE_PORT:-8081}:8081"
+    environment:
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-test}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-test}
+      - LOCALSTACK_ENDPOINT=http://localstack:4566
+      - CORS_ALLOWED_ORIGINS=http://localhost:3001,http://127.0.0.1:3001,http://localhost:5173,http://127.0.0.1:5173
+    depends_on:
+      localstack:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/actuator/health | grep -q '\"UP\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - eventflow-net
+    restart: unless-stopped
+
+  inventory-service:
+    profiles: ["full"]
+    build:
+      context: ./services/inventory-service
+    container_name: eventflow-dev-inventory-service
+    ports:
+      - "127.0.0.1:${INVENTORY_SERVICE_PORT:-8082}:8082"
+    environment:
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-test}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-test}
+      - LOCALSTACK_ENDPOINT=http://localstack:4566
+      - CORS_ALLOWED_ORIGINS=http://localhost:3001,http://127.0.0.1:3001,http://localhost:5173,http://127.0.0.1:5173
+    depends_on:
+      localstack:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/actuator/health | grep -q '\"UP\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - eventflow-net
+    restart: unless-stopped
+
+  payment-service:
+    profiles: ["full"]
+    build:
+      context: ./services/payment-service
+    container_name: eventflow-dev-payment-service
+    ports:
+      - "127.0.0.1:${PAYMENT_SERVICE_PORT:-8083}:8083"
+    environment:
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-test}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-test}
+      - LOCALSTACK_ENDPOINT=http://localstack:4566
+      - POSTGRES_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB:-eventflow_payments}
+      - POSTGRES_USER=${POSTGRES_USER:-eventflow}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-eventflow_local_dev}
+      - CORS_ALLOWED_ORIGINS=http://localhost:3001,http://127.0.0.1:3001,http://localhost:5173,http://127.0.0.1:5173
+    depends_on:
+      localstack:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8083/actuator/health | grep -q '\"UP\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - eventflow-net
+    restart: unless-stopped
+
+  notification-service:
+    profiles: ["full"]
+    build:
+      context: ./services/notification-service
+    container_name: eventflow-dev-notification-service
+    ports:
+      - "127.0.0.1:${NOTIFICATION_SERVICE_PORT:-8084}:8084"
+    environment:
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-test}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-test}
+      - LOCALSTACK_ENDPOINT=http://localstack:4566
+      - CORS_ALLOWED_ORIGINS=http://localhost:3001,http://127.0.0.1:3001,http://localhost:5173,http://127.0.0.1:5173
+    depends_on:
+      localstack:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/actuator/health | grep -q '\"UP\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - eventflow-net
+    restart: unless-stopped
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+      args:
+        - VITE_ORDER_API_URL=http://localhost:8081
+        - VITE_INVENTORY_API_URL=http://localhost:8082
+        - VITE_PAYMENT_API_URL=http://localhost:8083
+        - VITE_NOTIFICATION_API_URL=http://localhost:8084
+    container_name: eventflow-dev-frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_DOCKER_PORT:-3001}:80"
+    depends_on:
+      order-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
     networks:
       - eventflow-net
     restart: unless-stopped

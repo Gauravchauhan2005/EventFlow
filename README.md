@@ -143,6 +143,15 @@ flowchart LR
 
 ## Local Setup & Verification
 
+### Option 1: One-Command Full Docker Deployment (Recommended — All 7 Containers)
+```powershell
+cd d:\projects\EventFlow
+docker compose --profile full up -d --build --wait
+```
+Open **`http://localhost:3001`** (Nginx + React production build) with all 4 Spring Boot microservices (`:8081–:8084`), LocalStack (`:4566`), and PostgreSQL 15 (`:5433`) running in Docker.
+
+### Option 2: Local Dev Mode (Infra in Docker + Hot-Reload Apps)
+
 ### 1. Start Infrastructure (LocalStack + PostgreSQL 15)
 ```powershell
 cd d:\projects\EventFlow
