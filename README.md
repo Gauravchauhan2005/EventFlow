@@ -234,11 +234,17 @@ Outbox stats: pending=0 published=3 failed=0
 
 ## Screenshots
 
-*(Add screenshots from `http://localhost:5173` after starting the stack locally:)*
-- Storefront & Live Saga Progress Tracker
-- Operations Dashboard, Inventory Table & Outbox Stats
-- DLQ Monitor & Replay Status
-- 50-Request Concurrent Load Simulation Chart
+### Storefront & Live Saga Progress Tracker
+![EventFlow Storefront](docs/screenshots/01-storefront.png)
+
+### Operations Dashboard, Inventory Table & Outbox Stats
+![EventFlow Operations Dashboard](docs/screenshots/02-operations.png)
+
+### DLQ Monitor & Replay Status
+![EventFlow DLQ Monitor](docs/screenshots/03-dlq-monitor.png)
+
+### 50-Request Concurrent Load Simulation
+![EventFlow Load Simulation](docs/screenshots/04-load-sim.png)
 
 ---
 
