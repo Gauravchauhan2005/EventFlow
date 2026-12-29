@@ -1,0 +1,19 @@
+{
+  "name": "EventFlow (Distributed Order & Fulfillment Platform)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true,
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "forwardPorts": [3001, 8081, 8082, 8083, 8084],
+  "portsAttributes": {
+    "3001": {
+      "label": "EventFlow Dashboard",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "cp -n .env.example .env || true",
+  "postStartCommand": "docker compose --profile full up -d --build"
+}
