@@ -1,0 +1,62 @@
+[
+  {
+    "sku": "SKU-LAPTOP-001",
+    "productName": "ProBook Ultra 14 Laptop",
+    "category": "Electronics",
+    "description": "14-inch lightweight developer laptop with 16GB RAM and 512GB NVMe SSD.",
+    "priceCents": 129900,
+    "currency": "USD",
+    "availableQty": 15,
+    "reservedQty": 0
+  },
+  {
+    "sku": "SKU-KB-002",
+    "productName": "TactileMech 75 Keyboard",
+    "category": "Peripherals",
+    "description": "Hot-swappable 75% wireless mechanical keyboard with tactile switches.",
+    "priceCents": 14900,
+    "currency": "USD",
+    "availableQty": 40,
+    "reservedQty": 0
+  },
+  {
+    "sku": "SKU-MOUSE-003",
+    "productName": "ErgoFlow Wireless Mouse",
+    "category": "Peripherals",
+    "description": "Low-latency ergonomic wireless mouse with USB-C fast charging.",
+    "priceCents": 7900,
+    "currency": "USD",
+    "availableQty": 60,
+    "reservedQty": 0
+  },
+  {
+    "sku": "SKU-MON-004",
+    "productName": "VisionWide 27 4K Monitor",
+    "category": "Displays",
+    "description": "27-inch IPS 4K HDR monitor with 90W USB-C power delivery.",
+    "priceCents": 49900,
+    "currency": "USD",
+    "availableQty": 20,
+    "reservedQty": 0
+  },
+  {
+    "sku": "SKU-HDSET-005",
+    "productName": "QuietWave ANC Headset",
+    "category": "Audio",
+    "description": "Active noise-cancelling headset tuned for deep focus and crisp calls.",
+    "priceCents": 22900,
+    "currency": "USD",
+    "availableQty": 25,
+    "reservedQty": 0
+  },
+  {
+    "sku": "SKU-FLASH-999",
+    "productName": "Limited Edition Developer Mug",
+    "category": "Flash Sale",
+    "description": "Low-stock item intentionally seeded with 5 units to demonstrate race-free conditional reservation under concurrent load.",
+    "priceCents": 2900,
+    "currency": "USD",
+    "availableQty": 5,
+    "reservedQty": 0
+  }
+]

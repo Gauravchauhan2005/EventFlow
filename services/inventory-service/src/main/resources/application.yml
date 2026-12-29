@@ -1,0 +1,51 @@
+server:
+  port: ${INVENTORY_SERVICE_PORT:8082}
+
+spring:
+  application:
+    name: inventory-service
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:us-east-1}
+      credentials:
+        access-key: ${AWS_ACCESS_KEY_ID:test}
+        secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+      sqs:
+        endpoint: ${LOCALSTACK_ENDPOINT:http://localhost:4566}
+      sns:
+        endpoint: ${LOCALSTACK_ENDPOINT:http://localhost:4566}
+
+eventflow:
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${LOCALSTACK_ENDPOINT:http://localhost:4566}
+    access-key-id: ${AWS_ACCESS_KEY_ID:test}
+    secret-access-key: ${AWS_SECRET_ACCESS_KEY:test}
+  dynamodb:
+    inventory-table: ${DYNAMODB_INVENTORY_TABLE:InventoryTable}
+    reservations-table: ${DYNAMODB_RESERVATIONS_TABLE:InventoryReservationsTable}
+    processed-events-table: ${DYNAMODB_PROCESSED_EVENTS_TABLE:ProcessedEventsTable}
+  messaging:
+    order-events-topic-arn: ${ORDER_EVENTS_TOPIC_ARN:arn:aws:sns:us-east-1:000000000000:eventflow-order-events}
+    inventory-queue-name: ${SQS_INVENTORY_QUEUE_NAME:inventory-order-events-queue}
+    inventory-dlq-name: ${SQS_INVENTORY_DLQ_NAME:inventory-order-events-dlq}
+    payment-queue-name: ${SQS_PAYMENT_QUEUE_NAME:payment-inventory-events-queue}
+    payment-dlq-name: ${SQS_PAYMENT_DLQ_NAME:payment-inventory-events-dlq}
+    order-status-queue-name: ${SQS_ORDER_STATUS_QUEUE_NAME:order-status-events-queue}
+    order-status-dlq-name: ${SQS_ORDER_STATUS_DLQ_NAME:order-status-events-dlq}
+    notification-queue-name: ${SQS_NOTIFICATION_QUEUE_NAME:notification-terminal-events-queue}
+    notification-dlq-name: ${SQS_NOTIFICATION_DLQ_NAME:notification-terminal-events-dlq}
+    processed-event-ttl-days: ${PROCESSED_EVENT_TTL_DAYS:7}
+    sqs-listener-enabled: ${SQS_LISTENER_ENABLED:true}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always

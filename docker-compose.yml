@@ -1,0 +1,68 @@
+name: eventflow-dev
+
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: eventflow-dev-localstack
+    ports:
+      - "127.0.0.1:${LOCALSTACK_PORT:-4566}:4566"
+    environment:
+      - SERVICES=dynamodb,sns,sqs
+      - DEBUG=0
+      - AWS_DEFAULT_REGION=${AWS_REGION:-us-east-1}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-test}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-test}
+      - LOCALSTACK_HOST=localhost:4566
+      - SQS_MAX_RECEIVE_COUNT=${SQS_MAX_RECEIVE_COUNT:-3}
+    volumes:
+      - "./infra/localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh:ro"
+      - "./infra/localstack/seed-inventory.json:/opt/eventflow/seed-inventory.json:ro"
+      - "localstack_tmp:/var/lib/localstack"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -sf http://localhost:4566/_localstack/health | grep -qE '\"dynamodb\": \"(running|available)\"' && curl -sf http://localhost:4566/_localstack/health | grep -qE '\"sns\": \"(running|available)\"' && curl -sf http://localhost:4566/_localstack/health | grep -qE '\"sqs\": \"(running|available)\"' && test -f /tmp/eventflow-init-complete"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - eventflow-net
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: eventflow-dev-postgres
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-eventflow_payments}
+      - POSTGRES_USER=${POSTGRES_USER:-eventflow}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-eventflow_local_dev}
+      - TZ=UTC
+    volumes:
+      - "postgres_data:/var/lib/postgresql/data"
+      - "./infra/postgres/init:/docker-entrypoint-initdb.d:ro"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-eventflow} -d ${POSTGRES_DB:-eventflow_payments}"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
+    networks:
+      - eventflow-net
+    restart: unless-stopped
+
+volumes:
+  localstack_tmp:
+  postgres_data:
+
+networks:
+  eventflow-net:
+    driver: bridge

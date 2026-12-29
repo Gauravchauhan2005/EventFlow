@@ -1,0 +1,48 @@
+server:
+  port: ${ORDER_SERVICE_PORT:8081}
+
+spring:
+  application:
+    name: order-service
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:us-east-1}
+      credentials:
+        access-key: ${AWS_ACCESS_KEY_ID:test}
+        secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+      sqs:
+        endpoint: ${LOCALSTACK_ENDPOINT:http://localhost:4566}
+      sns:
+        endpoint: ${LOCALSTACK_ENDPOINT:http://localhost:4566}
+
+eventflow:
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${LOCALSTACK_ENDPOINT:http://localhost:4566}
+    access-key-id: ${AWS_ACCESS_KEY_ID:test}
+    secret-access-key: ${AWS_SECRET_ACCESS_KEY:test}
+  dynamodb:
+    orders-table: ${DYNAMODB_ORDERS_TABLE:OrdersTable}
+    inventory-table: ${DYNAMODB_INVENTORY_TABLE:InventoryTable}
+    idempotency-table: ${DYNAMODB_IDEMPOTENCY_TABLE:IdempotencyTable}
+    processed-events-table: ${DYNAMODB_PROCESSED_EVENTS_TABLE:ProcessedEventsTable}
+  messaging:
+    order-events-topic-arn: ${ORDER_EVENTS_TOPIC_ARN:arn:aws:sns:us-east-1:000000000000:eventflow-order-events}
+    order-status-queue-name: ${SQS_ORDER_STATUS_QUEUE_NAME:order-status-events-queue}
+    processed-event-ttl-days: ${PROCESSED_EVENT_TTL_DAYS:7}
+    sqs-listener-enabled: ${SQS_LISTENER_ENABLED:true}
+  idempotency:
+    ttl-hours: ${IDEMPOTENCY_TTL_HOURS:24}
+    lease-seconds: 30
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
